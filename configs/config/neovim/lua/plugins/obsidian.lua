@@ -33,7 +33,8 @@ return {
       workspaces = {
         {
           name = 'work',
-          path = '~/.obsidian/Work',
+          path = vim.fn.expand '~' .. '/.obsidian/work',
+          strict = true,
         },
       },
       daily_notes = {
