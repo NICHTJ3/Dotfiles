@@ -2,9 +2,17 @@ set-alias vi 'nvim'
 
 $env:EDITOR = 'nvim'
 
-# Vim mode for input
 Set-PSReadLineOption -EditMode Vi
-Set-PSReadLineOption -ViModeIndicator Cursor
+# Vim mode: show both a cursor shape and a prompt indicator
+$script:ViCommandMode = $false
+$script:ViSwapOnly = $false
+Set-PSReadLineOption -ViModeIndicator Script -ViModeChangeHandler {
+  param($mode)
+  $script:ViCommandMode = $mode -eq 'Command'
+  $script:ViSwapOnly = $true
+  [Console]::Write($(if ($script:ViCommandMode) { "`e[1 q" } else { "`e[5 q" }))
+  [Microsoft.PowerShell.PSConsoleReadLine]::InvokePrompt()
+}
 
 # Make sure dotnet is on the user PATH (only written once)
 $dotnet = Join-Path $HOME '.dotnet'
@@ -22,6 +30,29 @@ if (Get-Command oh-my-posh -ErrorAction SilentlyContinue) {
   } else {
     oh-my-posh init pwsh --config 'powerlevel10k_lean' | Invoke-Expression
   }
+}
+# Show the bicep version in the prompt only inside folders with .bicep files or bicepconfig.json (cached per session)
+function Set-PoshContext {
+  if (-not (Get-Command bicep -ErrorAction SilentlyContinue) -or -not ((Test-Path -Path '*.bicep') -or (Test-Path -Path 'bicepconfig.json'))) {
+    $env:BICEP_VERSION = $null
+    return
+  }
+  if (-not $script:BicepVersion) {
+    $script:BicepVersion = ((bicep --version) -replace '.*version (\S+).*', '$1')
+  }
+  $env:BICEP_VERSION = $script:BicepVersion
+}
+# Reuse the cached prompt on mode changes (only swap the char) to avoid a full re-render flicker
+$script:OmpPrompt = $function:prompt
+$script:LastPrompt = ''
+function prompt {
+  if ($script:ViSwapOnly -and $script:LastPrompt) {
+    $script:ViSwapOnly = $false
+    return $script:LastPrompt -replace '[❯❮]', $(if ($script:ViCommandMode) { '❮' } else { '❯' })
+  }
+  $script:ViCommandMode = $false
+  $script:LastPrompt = & $script:OmpPrompt
+  $script:LastPrompt
 }
 
 Import-Module PSReadLine

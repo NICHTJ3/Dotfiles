@@ -6,33 +6,91 @@
     {
       "type": "prompt",
       "alignment": "left",
+      "newline": true,
       "segments": [
         {
           "type": "path",
           "style": "plain",
-          "foreground": "#89b4fa",
+          "foreground": "#0087af",
           "template": "{{ .Path }}",
-          "properties": {
+          "options": {
             "style": "agnoster_short"
           }
         },
         {
           "type": "git",
           "style": "plain",
-          "foreground": "#a6e3a1",
-          "template": " {{ .HEAD }}{{ if .Working.Changed }} *{{ end }}{{ if .Staging.Changed }} +{{ end }}{{ if .Working.Untracked }} ?{{ end }}",
-          "properties": {
+          "foreground": "#5fd700",
+          "foreground_templates": ["{{ if or .Working.Changed .Staging.Changed }}#d7af00{{ end }}"],
+          "template": " {{ .HEAD }}{{ if gt .Ahead 0 }} <#5fd700>⇡{{ .Ahead }}</>{{ end }}{{ if gt .Behind 0 }} <#5fd700>⇣{{ .Behind }}</>{{ end }}{{ if gt .StashCount 0 }} *{{ .StashCount }}{{ end }}{{ if .Staging.Changed }} +{{ add .Staging.Added .Staging.Modified .Staging.Deleted .Staging.Unmerged }}{{ end }}{{ if .Working.Changed }} !{{ add .Working.Modified .Working.Deleted .Working.Unmerged }}{{ end }}{{ if .Working.Untracked }} <#00afff>?{{ .Working.Untracked }}</>{{ end }}",
+          "options": {
             "branch_icon": " ",
             "fetch_status": true
           }
         },
         {
+          "type": "status",
+          "style": "plain",
+          "foreground": "#5fd700",
+          "foreground_templates": ["{{ if gt .Code 0 }}#ff0000{{ end }}"],
+          "template": " ❯",
+          "options": { "always_enabled": true }
+        }
+      ]
+    },
+    {
+      "type": "rprompt",
+      "segments": [
+        {
+          "type": "status",
+          "style": "plain",
+          "foreground": "#ff0000",
+          "template": "{{ if gt .Code 0 }}✘ {{ .Code }}{{ end }} ",
+          "options": { "always_enabled": true }
+        },
+        {
+          "type": "dotnet",
+          "style": "plain",
+          "foreground": "#5f5fff",
+          "template": "dotnet {{ .Full }} "
+        },
+        {
+          "type": "node",
+          "style": "plain",
+          "foreground": "#5faf5f",
+          "template": "node {{ .Full }} "
+        },
+        {
           "type": "text",
           "style": "plain",
-          "foreground": "#f9e2af",
-          "template": " ❯"
+          "foreground": "#00afff",
+          "template": "{{ if .Env.BICEP_VERSION }}bicep {{ .Env.BICEP_VERSION }} {{ end }}"
+        },
+        {
+          "type": "kubectl",
+          "style": "plain",
+          "foreground": "#5f87d7",
+          "template": "kube {{ .Context }}{{ if .Namespace }}/{{ .Namespace }}{{ end }} "
+        },
+        {
+          "type": "executiontime",
+          "style": "plain",
+          "foreground": "#d7af00",
+          "template": " {{ .FormattedMs }}",
+          "options": { "threshold": 3000, "style": "austin" }
+                  },
+                  {
+                    "type": "time",
+                    "style": "plain",
+                    "foreground": "#8a8a8a",
+                    "template": " {{ .CurrentDate | date \"15:04:05\" }}"
         }
       ]
     }
-  ]
+  ],
+  "transient_prompt": {
+    "foreground": "#5fd700",
+    "foreground_templates": ["{{ if gt .Code 0 }}#ff0000{{ end }}"],
+    "template": "❯ "
+  }
 }
