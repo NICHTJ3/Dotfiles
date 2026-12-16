@@ -13,7 +13,8 @@ require('core.init').setup {
     { import = 'plugins.extras.filenavigation.snacks-explorer' },
     { import = 'plugins.extras.formatters.prettier' },
     { import = 'plugins.extras.lang.css' },
-    { import = 'plugins.extras.lang.go' },
+    -- TODO: Resolve issues when this is enabled on my Windows machine
+    { import = 'plugins.extras.lang.go', enabled = vim.fn.has 'win32' == 0 },
     { import = 'plugins.extras.lang.zig' },
     { import = 'plugins.extras.lang.odin' },
     { import = 'plugins.extras.lang.docker' },
