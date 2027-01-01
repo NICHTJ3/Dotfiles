@@ -5,7 +5,7 @@ vim.g.maplocalleader = '\\'
 require('core.init').setup {
   colorscheme = 'gruvbox',
   extras = {
-    { import = 'plugins.extras.ai.sidekick' },
+    { import = 'plugins.extras.ai.codecompanion' },
     { import = 'plugins.extras.ai.copilot-native' },
     { import = 'plugins.extras.ai.mcphub' },
     { import = 'plugins.extras.editor.hardtime' },
@@ -32,6 +32,11 @@ require('core.init').setup {
     { import = 'plugins.extras.lang.tailwind' },
     { import = 'plugins.extras.linters.eslint' },
     { import = 'plugins.extras.lang.csharp.roslyn' },
+    {
+      'MarcusSanchez/crease.nvim',
+      event = 'VeryLazy',
+      opts = {},
+    },
   },
 }
 
