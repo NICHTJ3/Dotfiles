@@ -76,6 +76,11 @@ vim.opt.foldlevel = 99
 vim.opt.foldlevelstart = -1
 vim.opt.foldnestmax = 5 -- Only fold up to this many nested levels.
 vim.opt.foldminlines = 1 -- Only fold if there are at least this many lines.
-vim.opt.fillchars = { fold = '·', foldopen = '', foldclose = '' }
+vim.opt.fillchars = { foldopen = '', foldclose = '' }
+
+-- If we're not using crease then we want fill characters for fold to be `.`
+if not Core.has 'crease.nvim' then
+  vim.opt.fillchars:append { fold = '·' }
+end
 
 -- vim: ts=2 sts=2 sw=2 et
